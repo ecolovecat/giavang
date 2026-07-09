@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#001f3f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GIÁ VÀNG VN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #001f3f;
+      --navy-2: #05294f;
+      --gold: #D4AF37;
+      --gold-dk: #b8942a;
+      --surface: #fcf9f8;
+      --card: #ffffff;
+      --ink: #14213d;
+      --muted: #6b7280;
+      --line: #ecebe6;
+      --up: #16a34a;
+      --down: #dc2626;
+      --shadow: 0 4px 18px rgba(0, 31, 63, 0.08);
+      --shadow-lg: 0 10px 34px rgba(0, 31, 63, 0.14);
+      --radius: 14px;
+      --appbar-h: 58px;
+      --nav-h: 64px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #0a1626;
+        --card: #10233f;
+        --ink: #eaf0f7;
+        --muted: #9aa7b8;
+        --line: #1c3252;
+        --shadow: 0 4px 18px rgba(0,0,0,0.4);
+        --shadow-lg: 0 10px 34px rgba(0,0,0,0.5);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overflow-x: hidden; margin: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ===== App bar ===== */
+    .appbar {
+      position: sticky; top: 0; z-index: 50;
+      height: calc(var(--appbar-h) + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      background: var(--navy);
+      color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-left: 14px; padding-right: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .5px; font-size: 18px; }
+    .brand .coin {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #f4d878, var(--gold) 55%, var(--gold-dk));
+      box-shadow: 0 0 0 2px rgba(212,175,55,.25);
+      display: grid; place-items: center; color: var(--navy); font-size: 13px; font-weight: 800;
+    }
+    .brand b { color: var(--gold); }
+    .icons { display: flex; gap: 4px; }
+    .iconbtn { background: transparent; border: none; color: #dbe4f0; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
+    .iconbtn:active { background: rgba(255,255,255,.12); }
+    .iconbtn svg { width: 22px; height: 22px; }
+
+    .searchrow { background: var(--navy-2); overflow: hidden; max-height: 0; transition: max-height .22s ease; }
+    .searchrow.open { max-height: 64px; }
+    .searchrow .inner { padding: 10px 14px; }
+    .searchrow input {
+      width: 100%; border: none; border-radius: 10px; padding: 11px 14px; font-size: 15px;
+      font-family: inherit; background: #fff; color: #14213d;
+    }
+    .menu {
+      position: absolute; right: 10px; top: calc(var(--appbar-h) + env(safe-area-inset-top) - 4px);
+      background: var(--card); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; width: 210px; display: none; z-index: 60;
+    }
+    .menu.open { display: block; }
+    .menu button { width: 100%; text-align: left; background: transparent; border: none; padding: 11px 12px; font-size: 14.5px; color: var(--ink); border-radius: 8px; cursor: pointer; font-family: inherit; }
+    .menu button:active { background: rgba(0,31,63,.06); }
+    .menu .mt { font-size: 12px; color: var(--muted); padding: 8px 12px 4px; }
+
+    /* ===== Layout ===== */
+    main { padding: 16px 14px 8px; max-width: 640px; margin: 0 auto; }
+    .view { display: none; animation: fade .25s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none; } }
+    .sec-title { font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin: 22px 4px 10px; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    /* ===== Hero ===== */
+    .hero {
+      background: linear-gradient(150deg, var(--navy), #013a70);
+      color: #fff; border-radius: 18px; padding: 20px; box-shadow: var(--shadow-lg);
+      position: relative; overflow: hidden;
+    }
+    .hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.28), transparent 70%); }
+    .hero .label { font-size: 13.5px; color: #b9cbe0; font-weight: 500; }
+    .hero .brandline { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+    .hero .brandline .pill { font-size: 11px; background: rgba(212,175,55,.2); color: var(--gold); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .hero .big { font-size: 40px; font-weight: 800; line-height: 1.05; margin-top: 10px; letter-spacing: -.5px; }
+    .hero .big .unit { font-size: 15px; font-weight: 500; color: #b9cbe0; }
+    .hero .chgbadge { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .chg-up { background: rgba(22,163,74,.18); color: #4ade80; }
+    .chg-down { background: rgba(220,38,38,.18); color: #f87171; }
+    .chg-flat { background: rgba(255,255,255,.12); color: #cbd5e1; }
+    .hero .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .hero .rate { background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px; }
+    .hero .rate .t { font-size: 12.5px; color: #b9cbe0; }
+    .hero .rate .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .hero .updated { font-size: 12px; color: #90a6bf; margin-top: 14px; }
+
+    /* ===== Chart ===== */
+    .chart-card { padding: 16px; margin-top: 16px; }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .chart-head .h { font-size: 15px; font-weight: 700; }
+    .chart-head .sub { font-size: 12.5px; color: var(--muted); }
+    .ranges { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+    .ranges button { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+    .ranges button.on { background: var(--navy); color: #fff; }
+    .chart-box { position: relative; width: 100%; touch-action: pan-y; }
+    .chart-box svg { display: block; width: 100%; }
+    .marker { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--gold); opacity: 0; pointer-events: none; }
+    .marker .dot { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2px solid var(--card); left: -5.5px; transform: translateY(-50%); }
+    .tip { position: absolute; transform: translate(-50%, -120%); background: var(--navy); color: #fff; padding: 7px 10px; border-radius: 9px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--shadow-lg); z-index: 5; }
+    .tip .d { color: #9db8d6; font-size: 11px; }
+    .tip .p { font-weight: 700; }
+
+    /* ===== Price table ===== */
+    .table { padding: 6px 0; overflow: hidden; }
+    .trow { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    .trow:last-child { border-bottom: none; }
+    .thead { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; }
+    .trow .bn { font-weight: 700; font-size: 15px; }
+    .trow .bn small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .trow .val { text-align: right; font-weight: 600; font-size: 15px; }
+    .trow .val small { display: block; font-weight: 500; font-size: 11.5px; }
+    .val small.up { color: var(--up); } .val small.down { color: var(--down); } .val small.flat { color: var(--muted); }
+
+    /* ===== Calculator ===== */
+    .calc {
+      background: linear-gradient(160deg, var(--navy), #04213f); color: #fff;
+      border-radius: 20px; padding: 20px; box-shadow: var(--shadow-lg);
+    }
+    .calc .toprow { display: flex; justify-content: space-between; align-items: center; }
+    .calc .ttl { font-size: 15px; font-weight: 700; }
+    .calc .basis { font-size: 11.5px; color: #9db8d6; margin-top: 2px; }
+    .toggle {
+      display: inline-flex; background: rgba(255,255,255,.1); border-radius: 999px; padding: 3px; font-size: 12.5px; font-weight: 600;
+    }
+    .toggle button { border: none; background: transparent; color: #cddcec; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+    .toggle button.on { background: var(--gold); color: var(--navy); }
+    .calc .field { margin-top: 18px; }
+    .calc .field .flabel { font-size: 12.5px; color: #9db8d6; }
+    .calc .field .fval { font-size: 30px; font-weight: 800; min-height: 38px; word-break: break-all; }
+    .calc .field .fval .cur { color: var(--gold); font-size: 15px; font-weight: 600; margin-left: 4px; }
+    .calc .arrow { text-align: center; color: var(--gold); font-size: 20px; margin: 6px 0; }
+    .calc .result { background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.35); border-radius: 14px; padding: 14px 16px; margin-top: 6px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .keypad button {
+      background: rgba(255,255,255,.08); border: none; color: #fff; font-family: inherit;
+      font-size: 22px; font-weight: 600; padding: 15px 0; border-radius: 12px; cursor: pointer;
+    }
+    .keypad button:active { background: rgba(212,175,55,.3); }
+    .keypad button.util { color: var(--gold); font-size: 18px; }
+
+    /* ===== Bottom nav ===== */
+    .bottomnav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--card); border-top: 1px solid var(--line);
+      display: flex; box-shadow: 0 -2px 16px rgba(0,31,63,.06);
+    }
+    .navbtn { flex: 1; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 600; }
+    .navbtn svg { width: 23px; height: 23px; }
+    .navbtn.on { color: var(--navy); }
+    @media (prefers-color-scheme: dark) { .navbtn.on { color: var(--gold); } }
+    .navbtn.on .navdot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); position: absolute; margin-top: -34px; }
+
+    .loading { text-align: center; padding: 60px 0; color: var(--muted); }
+    .spin { display:inline-block; width: 26px; height: 26px; border: 3px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: sp .8s linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+    .disclaimer { font-size: 11.5px; color: var(--muted); text-align: center; margin: 18px 6px 4px; line-height: 1.6; }
+    .disclaimer a { color: var(--gold-dk); }
+  </style>
+</head>
+<body>
+  <!-- App bar -->
+  <header class="appbar">
+    <div class="brand"><span class="coin">₫</span><span>GIÁ VÀNG <b>VN</b></span></div>
+    <div class="icons">
+      <button class="iconbtn" id="searchBtn" aria-label="Tìm kiếm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="iconbtn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="searchrow" id="searchRow"><div class="inner"><input id="searchInput" placeholder="Tìm thương hiệu (SJC, PNJ, DOJI…)" /></div></div>
+  <div class="menu" id="menu">
+    <div class="mt">Tùy chọn</div>
+    <button onclick="load(); toggleMenu(false);">↻ Cập nhật giá</button>
+    <button onclick="show('charts'); toggleMenu(false);">📈 Xem biểu đồ</button>
+    <button onclick="show('calc'); toggleMenu(false);">🧮 Máy tính quy đổi</button>
+    <div class="mt" id="menuUpdated">—</div>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="sec-title" style="margin-top:8px">Mua vàng đi bà Khánh</div>
+      <div id="heroSlot"><div class="loading"><div class="spin"></div></div></div>
+      <div class="chart-card card" id="homeChartCard" style="display:none">
+        <div class="chart-head">
+          <div><div class="h">Vàng 7 ngày qua của bà Khánh</div><div class="sub" id="homeChartSub">SJC 9999</div></div>
+        </div>
+        <div class="chart-box" id="homeChart"></div>
+      </div>
+      <div class="sec-title">Danh sách cửa hàng chờ bà Khánh mua</div>
+      <div class="card table" id="priceTable"></div>
+      <div class="sec-title">Vàng thế giới — bà Khánh xem cho biết</div>
+      <div class="card table" id="worldTable"></div>
+      <div class="disclaimer">Giá theo <b>đồng/lượng</b>, chỉ mang tính tham khảo. Nguồn: <a href="https://www.vang.today" target="_blank" rel="noopener">vang.today</a></div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="view" id="view-charts">
+      <div class="sec-title">Vàng xuống này múc đi bà Khánh</div>
+      <div class="chart-card card">
+        <div class="chart-head">
+          <div><div class="h" id="chartsPrice">—</div><div class="sub" id="chartsSub">Bán ra hiện tại</div></div>
+          <div class="ranges" id="ranges">
+            <button data-d="7" class="on">7N</button>
+            <button data-d="30">30N</button>
+            <button data-d="90">90N</button>
+          </div>
+        </div>
+        <div class="chart-box" id="bigChart"></div>
+      </div>
+      <div class="card table" id="chartStats" style="margin-top:16px"></div>
+      <div class="disclaimer">Chạm và giữ trên biểu đồ để xem giá từng ngày.</div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section class="view" id="view-calc">
+      <div class="sec-title">Tính tiền vàng cho bà Khánh</div>
+      <div class="calc">
+        <div class="toprow">
+          <div><div class="ttl">Bà Khánh đổi vàng ↔ tiền</div><div class="basis" id="calcBasis">Theo giá SJC 9999</div></div>
+          <div class="toggle" id="calcToggle">
+            <button data-m="toVND" class="on">Chỉ → Tiền</button>
+            <button data-m="toChi">Tiền → Chỉ</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="flabel" id="inLabel">Số vàng (Chỉ)</div>
+          <div class="fval num"><span id="inVal">0</span><span class="cur" id="inUnit">chỉ</span></div>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="result">
+          <div class="flabel" id="outLabel">Thành tiền</div>
+          <div class="fval num"><span id="outVal">0</span><span class="cur" id="outUnit">₫</span></div>
+        </div>
+        <div class="keypad" id="keypad">
+          <button>7</button><button>8</button><button>9</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>1</button><button>2</button><button>3</button>
+          <button class="util" data-k=".">.</button><button>0</button><button class="util" data-k="del">⌫</button>
+        </div>
+      </div>
+      <div class="disclaimer">1 lượng (cây) = 10 chỉ. Quy đổi theo giá bán ra SJC 9999, chỉ để tham khảo.</div>
+    </section>
+
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="bottomnav">
+    <button class="navbtn on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Trang chủ</span></button>
+    <button class="navbtn" data-v="charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m6 14 4-4 3 3 5-6"/></svg><span>Biểu đồ</span></button>
+    <button class="navbtn" data-v="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14v4M8 18h4"/></svg><span>Máy tính</span></button>
+  </nav>
+
+  <script>
+    const API = "https://www.vang.today/api/prices";
+    const MAIN = "SJL1L10";
+    // Thương hiệu hiển thị trong bảng giá (tên gọn, nhóm chính trước)
+    const BRANDS = [
+      { code: "SJL1L10",     name: "SJC",  note: "Vàng miếng 9999" },
+      { code: "SJ9999",      name: "SJC",  note: "Nhẫn trơn 9999" },
+      { code: "PQHN24NTT",   name: "PNJ",  note: "Vàng 24K" },
+      { code: "PQHNVM",      name: "PNJ",  note: "Hà Nội" },
+      { code: "DOHCML",      name: "DOJI", note: "TP.HCM" },
+      { code: "DOHNL",       name: "DOJI", note: "Hà Nội" },
+      { code: "DOJINHTV",    name: "DOJI", note: "Trang sức" },
+      { code: "BT9999NTT",   name: "BTMC", note: "Bảo Tín Minh Châu 9999" },
+      { code: "BTSJC",       name: "BTMC", note: "Vàng miếng SJC" },
+      { code: "VNGSJC",      name: "SJC",  note: "VN Gold" },
+      { code: "VIETTINMSJC", name: "SJC",  note: "Vietinbank" },
+    ];
+
+    let DATA = null, HIST = null;
+    const vnd = n => Number(Math.round(n)).toLocaleString("vi-VN");
+    const trieu = n => (Math.abs(n)/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1});
+    const pct = (chg, cur) => { const prev = cur - chg; return prev ? (chg/prev*100) : 0; };
+    const dmy = s => s ? s.split("-").reverse().join("/") : "";
+
+    /* ---------- Navigation ---------- */
+    function show(v) {
+      document.querySelectorAll(".view").forEach(e => e.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+      window.scrollTo(0, 0);
+      if (v === "charts") renderBigChart(currentRange);
+    }
+    document.querySelectorAll(".navbtn").forEach(b => b.addEventListener("click", () => show(b.dataset.v)));
+
+    /* ---------- App bar ---------- */
+    const searchRow = document.getElementById("searchRow");
+    const menu = document.getElementById("menu");
+    document.getElementById("searchBtn").onclick = () => { searchRow.classList.toggle("open"); if (searchRow.classList.contains("open")) document.getElementById("searchInput").focus(); };
+    function toggleMenu(f) { menu.classList.toggle("open", f === undefined ? undefined : f); }
+    document.getElementById("menuBtn").onclick = (e) => { e.stopPropagation(); menu.classList.toggle("open"); };
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target) && e.target.id !== "menuBtn") menu.classList.remove("open"); });
+    document.getElementById("searchInput").addEventListener("input", (e) => renderTable(e.target.value.trim().toLowerCase()));
+
+    /* ---------- Interactive chart ---------- */
+    function makeChart(boxId, series) {
+      const box = document.getElementById(boxId);
+      if (!series || series.length < 2) { box.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Chưa đủ dữ liệu</div>'; return; }
+      const vals = series.map(s => s.val);
+      const W = 320, H = 150, pad = 10;
+      const min = Math.min(...vals), max = Math.max(...vals), range = (max - min) || 1;
+      const n = vals.length;
+      const X = i => pad + i * (W - pad*2) / (n - 1);
+      const Y = v => pad + (H - pad*2) * (1 - (v - min) / range);
+      const pts = vals.map((v,i) => [X(i), Y(v)]);
+      const line = pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+      const area = `${pad},${H-pad} ${line} ${W-pad},${H-pad}`;
+      const rising = vals[n-1] >= vals[0];
+      const col = rising ? "var(--up)" : "var(--down)";
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${boxId==='bigChart'?200:150}px">
+          <defs><linearGradient id="grad-${boxId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/>
+          </linearGradient></defs>
+          <polygon points="${area}" fill="url(#grad-${boxId})"/>
+          <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="marker" id="mk-${boxId}"><div class="dot" id="dot-${boxId}"></div></div>
+        <div class="tip" id="tip-${boxId}"></div>`;
+      const mk = document.getElementById("mk-"+boxId), dot = document.getElementById("dot-"+boxId), tip = document.getElementById("tip-"+boxId);
+      const move = (clientX) => {
+        const r = box.getBoundingClientRect();
+        let ratio = (clientX - r.left) / r.width; ratio = Math.max(0, Math.min(1, ratio));
+        const i = Math.round(ratio * (n - 1));
+        const leftPct = (X(i) / W) * 100, topPct = (Y(vals[i]) / H) * 100;
+        mk.style.left = leftPct + "%"; mk.style.opacity = 1;
+        dot.style.top = topPct + "%";
+        tip.style.left = leftPct + "%"; tip.style.top = topPct + "%"; tip.style.opacity = 1;
+        tip.innerHTML = `<div class="d">${dmy(series[i].date)}</div><div class="p num">${vnd(series[i].val)} đ</div>`;
+      };
+      const end = () => { mk.style.opacity = 0; tip.style.opacity = 0; };
+      box.onpointerdown = e => { move(e.clientX); };
+      box.onpointermove = e => { if (e.buttons || e.pointerType === "mouse") move(e.clientX); };
+      box.onpointerleave = end; box.onpointerup = end;
+      box.onmousemove = e => move(e.clientX);
+      box.onmouseleave = end;
+    }
+
+    function histSeries(days) {
+      if (!HIST || !HIST.history) return [];
+      return HIST.history.slice(0, days).map(h => ({ date: h.date, val: h.prices[MAIN] ? h.prices[MAIN].sell : null }))
+        .filter(x => x.val).reverse();
+    }
+
+    /* ---------- Charts view ---------- */
+    let currentRange = 7;
+    document.getElementById("ranges").querySelectorAll("button").forEach(b => {
+      b.onclick = () => { document.querySelectorAll("#ranges button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); currentRange = +b.dataset.d; renderBigChart(currentRange); };
+    });
+    function renderBigChart(days) {
+      const s = histSeries(days);
+      makeChart("bigChart", s);
+      if (DATA && DATA.prices[MAIN]) {
+        document.getElementById("chartsPrice").textContent = vnd(DATA.prices[MAIN].sell) + " đ";
+      }
+      if (s.length) {
+        const vals = s.map(x=>x.val), min=Math.min(...vals), max=Math.max(...vals);
+        const first = vals[0], last = vals[vals.length-1], diff = last - first;
+        const up = diff >= 0;
+        document.getElementById("chartStats").innerHTML = `
+          <div class="trow"><div class="bn">Thay đổi ${days} ngày</div><div></div><div class="val ${up?'':''}" style="color:${up?'var(--up)':'var(--down)'}">${up?'▲':'▼'} ${trieu(diff)} tr</div></div>
+          <div class="trow"><div class="bn">Cao nhất</div><div></div><div class="val num">${vnd(max)} đ</div></div>
+          <div class="trow"><div class="bn">Thấp nhất</div><div></div><div class="val num">${vnd(min)} đ</div></div>`;
+      }
+    }
+
+    /* ---------- Hero + tables ---------- */
+    function renderHero() {
+      const p = DATA.prices[MAIN]; if (!p) return;
+      const pc = pct(p.change_sell, p.sell);
+      const cls = pc > 0 ? "chg-up" : pc < 0 ? "chg-down" : "chg-flat";
+      const arr = pc > 0 ? "▲" : pc < 0 ? "▼" : "•";
+      document.getElementById("heroSlot").innerHTML = `
+        <div class="hero">
+          <div class="brandline">Vàng miếng SJC 9999 <span class="pill">Phổ biến nhất</span></div>
+          <div class="label">Giá bán ra</div>
+          <div class="big num">${vnd(p.sell)} <span class="unit">đ/lượng</span></div>
+          <div class="chgbadge ${cls} num">${arr} ${pc>0?'+':''}${pc.toFixed(2)}% <span style="opacity:.85">(${p.change_sell>0?'+':''}${vnd(p.change_sell)} đ)</span></div>
+          <div class="rates">
+            <div class="rate"><div class="t">Mua vào</div><div class="v num">${vnd(p.buy)}</div></div>
+            <div class="rate"><div class="t">Bán ra</div><div class="v num">${vnd(p.sell)}</div></div>
+          </div>
+          <div class="updated">Cập nhật ${DATA.time || ""} · ${dmy(DATA.date)}</div>
+        </div>`;
+    }
+
+    function renderTable(filter) {
+      const P = DATA.prices;
+      let rows = `<div class="trow thead"><div>Thương hiệu</div><div class="val">Mua vào</div><div class="val">Bán ra</div></div>`;
+      let list = BRANDS.filter(b => P[b.code]);
+      if (filter) list = list.filter(b => (b.name+" "+b.note).toLowerCase().includes(filter));
+      if (!list.length) { rows += `<div class="trow"><div class="bn" style="color:var(--muted)">Không tìm thấy</div><div></div><div></div></div>`; }
+      list.forEach(b => {
+        const p = P[b.code];
+        const cs = p.change_sell, dcls = cs>0?"up":cs<0?"down":"flat", darr = cs>0?"▲":cs<0?"▼":"";
+        rows += `<div class="trow">
+          <div class="bn">${b.name}<small>${b.note}</small></div>
+          <div class="val num">${vnd(p.buy)}</div>
+          <div class="val num">${vnd(p.sell)}<small class="${dcls}">${cs?darr+" "+vnd(Math.abs(cs)):"—"}</small></div>
+        </div>`;
+      });
+      document.getElementById("priceTable").innerHTML = rows;
+    }
+
+    function renderWorld() {
+      const w = DATA.prices.XAUUSD;
+      if (!w) { document.getElementById("worldTable").style.display = "none"; return; }
+      const cs = w.change_buy, dcls = cs>0?"up":cs<0?"down":"flat";
+      document.getElementById("worldTable").innerHTML = `
+        <div class="trow"><div class="bn">XAU/USD<small>Vàng thế giới · khác giá trong nước</small></div>
+        <div></div>
+        <div class="val num">${Number(w.buy).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})} <small class="${dcls}">USD/oz</small></div></div>`;
+    }
+
+    /* ---------- Calculator ---------- */
+    let calcMode = "toVND", calcInput = "";
+    function priceChi() { return DATA && DATA.prices[MAIN] ? DATA.prices[MAIN].sell / 10 : 0; }
+    function renderCalc() {
+      const pc = priceChi();
+      const inEl = document.getElementById("inVal"), outEl = document.getElementById("outVal");
+      const raw = parseFloat(calcInput || "0") || 0;
+      if (calcMode === "toVND") {
+        document.getElementById("inLabel").textContent = "Số vàng (Chỉ)";
+        document.getElementById("inUnit").textContent = "chỉ";
+        document.getElementById("outLabel").textContent = "Thành tiền";
+        document.getElementById("outUnit").textContent = "₫";
+        inEl.textContent = calcInput === "" ? "0" : Number(raw).toLocaleString("vi-VN",{maximumFractionDigits:3});
+        outEl.textContent = vnd(raw * pc);
+      } else {
+        document.getElementById("inLabel").textContent = "Số tiền (VND)";
+        document.getElementById("inUnit").textContent = "₫";
+        document.getElementById("outLabel").textContent = "Quy ra vàng";
+        document.getElementById("outUnit").textContent = "chỉ";
+        inEl.textContent = calcInput === "" ? "0" : vnd(raw);
+        outEl.textContent = pc ? (raw / pc).toLocaleString("vi-VN",{maximumFractionDigits:2}) : "0";
+      }
+    }
+    document.getElementById("keypad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button"); if (!btn) return;
+      const k = btn.dataset.k || btn.textContent;
+      if (k === "del") calcInput = calcInput.slice(0, -1);
+      else if (k === ".") { if (calcMode==="toVND" && !calcInput.includes(".")) calcInput += calcInput===""?"0.":"."; }
+      else { if (calcInput.replace(".","").length < 12) calcInput += k; }
+      renderCalc();
+    });
+    document.getElementById("calcToggle").querySelectorAll("button").forEach(b => {
+      b.onclick = () => { document.querySelectorAll("#calcToggle button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); calcMode = b.dataset.m; calcInput=""; renderCalc(); };
+    });
+
+    /* ---------- Load ---------- */
+    async function load() {
+      try {
+        const [cRes, hRes] = await Promise.all([
+          fetch(API, { cache: "no-store" }),
+          fetch(API + "?type=" + MAIN + "&days=90", { cache: "no-store" }).catch(()=>null),
+        ]);
+        DATA = await cRes.json();
+        try { if (hRes && hRes.ok) HIST = await hRes.json(); } catch(e){}
+
+        renderHero();
+        renderTable(document.getElementById("searchInput").value.trim().toLowerCase());
+        renderWorld();
+        renderCalc();
+        document.getElementById("calcBasis").textContent = "1 chỉ ≈ " + vnd(priceChi()) + " đ (theo bán ra SJC 9999)";
+        const upd = `Cập nhật ${DATA.time||""} · ${dmy(DATA.date)}`;
+        document.getElementById("menuUpdated").textContent = upd;
+        if (HIST) { document.getElementById("homeChartCard").style.display = "block"; makeChart("homeChart", histSeries(7)); }
+        if (document.getElementById("view-charts").classList.contains("active")) renderBigChart(currentRange);
+      } catch (e) {
+        document.getElementById("heroSlot").innerHTML = `<div class="loading">😥 Chưa lấy được giá vàng.<br>Bà Khánh kiểm tra lại mạng rồi thử lại nhé.</div>`;
+      }
+    }
+    load();
+    setInterval(load, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  </script>
+</body>
+</html>
